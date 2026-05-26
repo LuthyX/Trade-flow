@@ -1,0 +1,5 @@
+kafka-python-ng==2.2.3
+pandas==2.2.2
+pyarrow==17.0.0
+pyspark==3.5.3
+ruff==0.4.7

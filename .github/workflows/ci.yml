@@ -1,0 +1,55 @@
+name: Trade Lakehouse CI
+
+on:
+  push:
+    branches: ["main", "develop"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  quality-gate:
+    name: Data Quality Gate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Generate sample data (offline mode — no Kafka needed)
+        run: |
+          python tests/generate_test_data.py
+
+      - name: Run PySpark transformation
+        run: |
+          python spark/transform.py
+
+      - name: Run data quality checks
+        run: |
+          python quality/quality_checks.py
+
+  lint:
+    name: Code Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install linter
+        run: pip install ruff
+
+      - name: Lint
+        run: ruff check . --ignore E501
